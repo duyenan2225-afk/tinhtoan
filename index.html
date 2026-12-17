@@ -267,16 +267,16 @@
                 </div>
                 <div class="sm:col-span-2">
                   <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Tuổi</label>
-                  <input id="qEgfrAge" type="number" inputmode="decimal" value="60" min="18" max="110" class="w-full h-10 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500" />
+                  <input id="qEgfrAge" type="number" inputmode="decimal" value="" placeholder="--" min="18" max="110" class="w-full h-10 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500" />
                 </div>
                 <div class="sm:col-span-2">
                   <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Nặng(kg)</label>
-                  <input id="qEgfrWeight" type="number" inputmode="decimal" value="60" min="25" max="200" step="0.5" class="w-full h-10 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500" />
+                  <input id="qEgfrWeight" type="number" inputmode="decimal" value="" placeholder="--" min="25" max="200" step="0.5" class="w-full h-10 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500" />
                 </div>
                 <div class="sm:col-span-5">
                   <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Creatinine</label>
                   <div class="flex">
-                    <input id="qEgfrCr" type="number" inputmode="decimal" value="90" min="10" max="2000" step="1" class="w-full min-w-[60px] h-10 px-2.5 rounded-l-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500" />
+                    <input id="qEgfrCr" type="number" inputmode="decimal" value="" placeholder="--" min="10" max="2000" step="1" class="w-full min-w-[60px] h-10 px-2.5 rounded-l-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500" />
                     <select id="qEgfrCrUnit" class="h-10 px-2 rounded-r-xl border border-l-0 border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none shrink-0">
                       <option value="umol">µmol</option>
                       <option value="mgdl">mg/dL</option>
@@ -325,11 +325,11 @@
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Cao (cm)</label>
-                  <input id="qBmiHeight" type="number" inputmode="decimal" value="165" min="100" max="220" step="0.5" class="w-full h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500" />
+                  <input id="qBmiHeight" type="number" inputmode="decimal" value="" placeholder="--" min="100" max="220" step="0.5" class="w-full h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Nặng (kg)</label>
-                  <input id="qBmiWeight" type="number" inputmode="decimal" value="60" min="15" max="250" step="0.5" class="w-full h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500" />
+                  <input id="qBmiWeight" type="number" inputmode="decimal" value="" placeholder="--" min="15" max="250" step="0.5" class="w-full h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500" />
                 </div>
               </div>
 
@@ -2547,19 +2547,30 @@ let lastQuickEgfrEmr = '';
 let lastQuickBmiEmr = '';
 
 function updateQuickEgfr() {
+  const ageStr = String(els.qEgfrAge.value || '').trim();
+  const crStr = String(els.qEgfrCr.value || '').trim();
+  const wStr = String(els.qEgfrWeight.value || '').trim();
+  if (!ageStr || !crStr) {
+    const st = SEVERITY_STYLES.info;
+    els.qEgfrResultBox.className = `rounded-xl p-3 border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors ${st.card}`;
+    els.qEgfrVal.textContent = '--';
+    els.qEgfrStage.textContent = 'Chờ nhập liệu';
+    els.qEgfrStage.className = `px-2 py-0.5 rounded-full text-[11px] font-bold ${st.badge}`;
+    els.qEgfrSub.textContent = 'Nhập Tuổi & Creatinine (thêm Cân nặng để tính CrCl)';
+    lastQuickEgfrEmr = '';
+    return;
+  }
   const sex = els.qEgfrSex.value || 'M';
-  const age = clamp(num(els.qEgfrAge.value, 60), 18, 110);
-  const w = clamp(num(els.qEgfrWeight.value, 60), 20, 250);
+  const age = clamp(num(ageStr, 60), 18, 110);
   const unit = els.qEgfrCrUnit.value || 'umol';
-  const crRaw = Math.max(num(els.qEgfrCr.value, unit === 'umol' ? 90 : 1.0), 0.1);
+  const crRaw = Math.max(num(crStr, 0), 0.1);
   const crMg = unit === 'umol' ? crRaw / 88.4 : crRaw;
 
-  // CKD-EPI 2021 (Race-Free)
   const k = sex === 'F' ? 0.7 : 0.9;
   const a = sex === 'F' ? -0.241 : -0.302;
   const egfr = 142 * Math.pow(Math.min(crMg / k, 1), a) * Math.pow(Math.max(crMg / k, 1), -1.200) * Math.pow(0.9938, age) * (sex === 'F' ? 1.012 : 1);
-  // Cockcroft-Gault CrCl
-  const crcl = ((140 - age) * w * (sex === 'F' ? 0.85 : 1)) / (72 * crMg);
+  const hasW = wStr !== '' && num(wStr, 0) > 0;
+  const crcl = hasW ? ((140 - age) * clamp(num(wStr, 60), 20, 250) * (sex === 'F' ? 0.85 : 1)) / (72 * crMg) : null;
 
   let stage = 'G1 (≥90)', sev = 'low';
   if (egfr < 15) { stage = 'G5 (<15 — Rất nặng)'; sev = 'critical'; }
@@ -2573,14 +2584,30 @@ function updateQuickEgfr() {
   els.qEgfrVal.textContent = `${round(egfr, 1)} mL/phút/1.73m²`;
   els.qEgfrStage.textContent = stage;
   els.qEgfrStage.className = `px-2 py-0.5 rounded-full text-[11px] font-bold ${st.badge}`;
-  els.qEgfrSub.textContent = `CrCl (Cockcroft-Gault): ${round(crcl, 1)} mL/phút • Cr ${round(crMg, 2)} mg/dL`;
-  lastQuickEgfrEmr = `eGFR (CKD-EPI 2021): ${round(egfr, 1)} mL/phút/1.73m² (${stage}); CrCl (Cockcroft-Gault): ${round(crcl, 1)} mL/phút.`;
+  els.qEgfrSub.textContent = hasW
+    ? `CrCl (Cockcroft-Gault): ${round(crcl, 1)} mL/phút • Cr ${round(crMg, 2)} mg/dL`
+    : `Cr ${round(crMg, 2)} mg/dL • Nhập thêm Cân nặng để tính CrCl`;
+  lastQuickEgfrEmr = hasW
+    ? `eGFR (CKD-EPI 2021): ${round(egfr, 1)} mL/phút/1.73m² (${stage}); CrCl (Cockcroft-Gault): ${round(crcl, 1)} mL/phút.`
+    : `eGFR (CKD-EPI 2021): ${round(egfr, 1)} mL/phút/1.73m² (${stage}).`;
 }
 
 function updateQuickBmi() {
+  const hStr = String(els.qBmiHeight.value || '').trim();
+  const wStr = String(els.qBmiWeight.value || '').trim();
+  if (!hStr || !wStr) {
+    const st = SEVERITY_STYLES.info;
+    els.qBmiResultBox.className = `rounded-xl p-3 border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors ${st.card}`;
+    els.qBmiVal.textContent = '--';
+    els.qBmiStage.textContent = 'Chờ nhập liệu';
+    els.qBmiStage.className = `px-2 py-0.5 rounded-full text-[11px] font-bold ${st.badge}`;
+    els.qBmiSub.textContent = 'Nhập Chiều cao & Cân nặng để tính BMI, BSA, PBW & Vt';
+    lastQuickBmiEmr = '';
+    return;
+  }
   const sex = els.qBmiSex.value || 'M';
-  const h = clamp(num(els.qBmiHeight.value, 165), 100, 220);
-  const w = clamp(num(els.qBmiWeight.value, 60), 15, 250);
+  const h = clamp(num(hStr, 165), 100, 220);
+  const w = clamp(num(wStr, 60), 15, 250);
   const bmi = w / Math.pow(h / 100, 2);
   const bsa = Math.sqrt((h * w) / 3600);
   const pbw = Math.max((sex === 'M' ? 50 : 45.5) + 0.91 * (h - 152.4), 25);
@@ -2604,10 +2631,12 @@ function updateQuickBmi() {
 
 function syncQuickCardsFromPatient() {
   if (STATE.patient.sex) { els.qEgfrSex.value = STATE.patient.sex; els.qBmiSex.value = STATE.patient.sex; }
-  if (STATE.patient.age) els.qEgfrAge.value = STATE.patient.age;
-  if (STATE.patient.weight) { els.qEgfrWeight.value = STATE.patient.weight; els.qBmiWeight.value = STATE.patient.weight; }
-  if (STATE.patient.height) els.qBmiHeight.value = STATE.patient.height;
-  if (STATE.patient.cr) { els.qEgfrCr.value = STATE.patient.cr; els.qEgfrCrUnit.value = 'umol'; }
+  els.qEgfrAge.value = STATE.patient.age || '';
+  els.qEgfrWeight.value = STATE.patient.weight || '';
+  els.qBmiWeight.value = STATE.patient.weight || '';
+  els.qBmiHeight.value = STATE.patient.height || '';
+  els.qEgfrCr.value = STATE.patient.cr || '';
+  if (STATE.patient.cr) { els.qEgfrCrUnit.value = 'umol'; lastQCrUnit = 'umol'; }
   updateQuickEgfr();
   updateQuickBmi();
 }
@@ -2891,9 +2920,11 @@ function initCalcDefaults(calc) {
   STATE.values = {};
   STATE.units = {};
   calc.fields.forEach(f => {
-    if (f.type === 'checkbox') STATE.values[f.id] = Boolean(f.defaultVal);
-    else STATE.values[f.id] = f.defaultVal !== undefined ? f.defaultVal : '';
+    if (f.type === 'checkbox') STATE.values[f.id] = false;
+    else if (f.type === 'number' || f.type === 'date') STATE.values[f.id] = '';
+    else STATE.values[f.id] = f.defaultVal !== undefined ? f.defaultVal : (f.options?.[0]?.value ?? '');
     if (f.units && f.units.length > 0) STATE.units[f.id] = f.units[0].value;
+    // Only auto-fill if the user explicitly entered values in Hồ sơ BN
     if (f.ptKey && STATE.patient[f.ptKey] !== undefined && String(STATE.patient[f.ptKey]).trim() !== '') {
       STATE.values[f.id] = STATE.patient[f.ptKey];
       if (f.ptKey === 'cr' && f.units && f.units.some(u => u.value === 'umol')) {
@@ -3002,7 +3033,7 @@ function renderCalcForm(calc) {
       <div data-field-wrap="${f.id}" class="${hideCls} space-y-1">
         <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">${f.label}</label>
         <div class="flex">
-          <input type="number" inputmode="decimal" data-field="${f.id}" value="${STATE.values[f.id]}" min="${f.min ?? ''}" max="${f.max ?? ''}" step="${f.step || 'any'}"
+          <input type="number" inputmode="decimal" data-field="${f.id}" value="${STATE.values[f.id]}" placeholder="Nhập thông số..." min="${f.min ?? ''}" max="${f.max ?? ''}" step="${f.step || 'any'}"
             class="w-full h-11 px-3.5 ${f.units ? 'rounded-l-xl' : 'rounded-xl'} border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500/35 focus:border-teal-500" />
           ${unitSelect}
         </div>
@@ -3013,7 +3044,18 @@ function renderCalcForm(calc) {
 }
 
 function updateCalcResult(calc) {
-  const res = calc.compute(STATE.values, STATE.units);
+  const visNumFields = calc.fields.filter(f => (f.type === 'number' || f.type === 'date') && (!f.showIf || f.showIf(STATE.values)));
+  const allNumEmpty = visNumFields.length > 0 && visNumFields.every(f => String(STATE.values[f.id] ?? '').trim() === '');
+  const res = allNumEmpty ? {
+    primaryValue: '--',
+    primaryLabel: 'Chờ nhập thông số',
+    badgeText: 'Chưa nhập liệu',
+    severity: 'info',
+    summary: 'Nhập thông số lâm sàng của người bệnh ở khung bên trái để hệ thống tự động tính kết quả.',
+    details: [],
+    recommendations: ['Có thể nhập thông số trực tiếp hoặc điền một lần trong mục Hồ sơ BN ở góc trên.'],
+    emrText: ''
+  } : calc.compute(STATE.values, STATE.units);
   STATE.lastResult = { calcId: calc.id, calcName: calc.name, ...res };
   const st = SEVERITY_STYLES[res.severity] || SEVERITY_STYLES.info;
 
@@ -3168,8 +3210,12 @@ let lastQCrUnit = 'umol';
 els.qEgfrCrUnit.addEventListener('change', () => {
   const newUnit = els.qEgfrCrUnit.value;
   if (newUnit !== lastQCrUnit) {
-    const cur = num(els.qEgfrCr.value, newUnit === 'umol' ? 1.0 : 90);
-    els.qEgfrCr.value = newUnit === 'mgdl' ? round(cur / 88.4, 2) : String(Math.round(cur * 88.4));
+    const raw = String(els.qEgfrCr.value || '').trim();
+    if (raw !== '') {
+      const cur = num(raw, 0);
+      if (cur > 0) els.qEgfrCr.value = newUnit === 'mgdl' ? round(cur / 88.4, 2) : String(Math.round(cur * 88.4));
+    }
+    els.qEgfrCr.placeholder = '--';
     els.qEgfrCr.step = newUnit === 'mgdl' ? '0.05' : '1';
     lastQCrUnit = newUnit;
   }
@@ -3179,8 +3225,8 @@ els.qEgfrCrUnit.addEventListener('change', () => {
     STATE.patient.sex = els.qEgfrSex.value;
     STATE.patient.age = els.qEgfrAge.value;
     STATE.patient.weight = els.qEgfrWeight.value;
-    const crVal = num(els.qEgfrCr.value, 90);
-    STATE.patient.cr = els.qEgfrCrUnit.value === 'umol' ? String(Math.round(crVal)) : String(Math.round(crVal * 88.4));
+    const crRawStr = String(els.qEgfrCr.value || '').trim();
+    STATE.patient.cr = crRawStr ? (els.qEgfrCrUnit.value === 'umol' ? String(Math.round(num(crRawStr, 0))) : String(Math.round(num(crRawStr, 0) * 88.4))) : '';
     els.qBmiSex.value = STATE.patient.sex;
     els.qBmiWeight.value = STATE.patient.weight;
     savePersisted(); syncPatientInputsUI();
@@ -3189,7 +3235,7 @@ els.qEgfrCrUnit.addEventListener('change', () => {
   el.addEventListener('input', onQ);
   el.addEventListener('change', onQ);
 });
-els.qEgfrCopyBtn.addEventListener('click', () => copyText(lastQuickEgfrEmr));
+els.qEgfrCopyBtn.addEventListener('click', () => lastQuickEgfrEmr ? copyText(lastQuickEgfrEmr) : showToast('Vui lòng nhập thông số trước'));
 els.qEgfrDosingBtn.addEventListener('click', () => openCalculator('renal_drug_dosing'));
 els.openFullEgfrBtn.addEventListener('click', () => openCalculator('egfr_kdigo'));
 
@@ -3207,7 +3253,7 @@ els.openFullEgfrBtn.addEventListener('click', () => openCalculator('egfr_kdigo')
   el.addEventListener('input', onB);
   el.addEventListener('change', onB);
 });
-els.qBmiCopyBtn.addEventListener('click', () => copyText(lastQuickBmiEmr));
+els.qBmiCopyBtn.addEventListener('click', () => lastQuickBmiEmr ? copyText(lastQuickBmiEmr) : showToast('Vui lòng nhập thông số trước'));
 els.qBmiVentBtn.addEventListener('click', () => openCalculator('vent_setup'));
 els.openFullBmiBtn.addEventListener('click', () => openCalculator('bmi_bsa_ibw'));
 
@@ -3216,7 +3262,7 @@ els.patientProfileBtn.addEventListener('click', () => els.patientProfileDrawer.c
 els.closePatientBtn.addEventListener('click', () => els.patientProfileDrawer.classList.add('hidden'));
 els.clearPatientBtn.addEventListener('click', () => {
   STATE.patient = { age: '', sex: '', weight: '', height: '', cr: '' };
-  savePersisted(); syncPatientInputsUI();
+  savePersisted(); syncPatientInputsUI(); syncQuickCardsFromPatient();
   if (STATE.activeCalcId) {
     const calc = CALCULATORS.find(c => c.id === STATE.activeCalcId);
     if (calc) { initCalcDefaults(calc); renderCalcForm(calc); updateCalcResult(calc); }
@@ -3303,8 +3349,8 @@ els.resetCalcBtn.addEventListener('click', () => {
 });
 
 function copyCurrentEmr() {
-  if (!STATE.lastResult) return;
-  copyText(STATE.lastResult.emrText || `${STATE.lastResult.calcName}: ${STATE.lastResult.primaryValue}`);
+  if (!STATE.lastResult || !STATE.lastResult.emrText) { showToast('Vui lòng nhập thông số trước khi sao chép'); return; }
+  copyText(STATE.lastResult.emrText);
 }
 els.copyEmrBtn.addEventListener('click', copyCurrentEmr);
 els.dockCopyBtn.addEventListener('click', copyCurrentEmr);
@@ -3313,7 +3359,7 @@ els.scrollToResultBtn.addEventListener('click', () => {
 });
 
 els.saveHistoryBtn.addEventListener('click', () => {
-  if (!STATE.lastResult) return;
+  if (!STATE.lastResult || !STATE.lastResult.emrText) { showToast('Vui lòng nhập thông số trước khi lưu'); return; }
   const now = new Date();
   const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
   STATE.history.unshift({ ...STATE.lastResult, time });
