@@ -1,0 +1,26 @@
+{
+  "name": "THANG LÂM SÀNG — BS. Nguyễn Thị Mỹ Duyên ❤️ BS. Dương Tường An",
+  "short_name": "Thang Lâm Sàng",
+  "description": "57 công cụ tính toán chuẩn y khoa, cho thuốc, thở máy và thang điểm lâm sàng cập nhật 2026.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0D9488",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
